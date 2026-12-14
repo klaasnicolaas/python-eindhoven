@@ -8,7 +8,11 @@ from aiohttp import ClientError, ClientResponse, ClientSession
 from aresponses import Response, ResponsesMockServer
 
 from eindhoven import ODPEindhoven
-from eindhoven.exceptions import ODPEindhovenConnectionError, ODPEindhovenError
+from eindhoven.exceptions import (
+    ODPEindhovenConnectionError,
+    ODPEindhovenError,
+    ODPEindhovenResultsError,
+)
 
 from . import load_fixtures
 
@@ -31,6 +35,46 @@ async def test_json_request(
     response = await odp_eindhoven_client._request("/test")
     assert response is not None
     await odp_eindhoven_client.close()
+
+
+async def test_json_keys_are_preserved(
+    aresponses: ResponsesMockServer,
+    odp_eindhoven_client: ODPEindhoven,
+) -> None:
+    """Keep distinct keys separate, including the disclosed orjson hash collision."""
+    aresponses.add(
+        "data.eindhoven.nl",
+        "/api/explore/v2.1/catalog/datasets/parkeerplaatsen/test",
+        "GET",
+        aresponses.Response(
+            status=200,
+            headers={"Content-Type": "application/json"},
+            text='{"admin":false,"group:tkim2bobgfja6gmln7n":true}',
+        ),
+    )
+    assert await odp_eindhoven_client._request("/test") == {
+        "admin": False,
+        "group:tkim2bobgfja6gmln7n": True,
+    }
+
+
+async def test_invalid_json_encoding(
+    aresponses: ResponsesMockServer,
+    odp_eindhoven_client: ODPEindhoven,
+) -> None:
+    """Wrap invalid UTF-8 in the existing results error."""
+    aresponses.add(
+        "data.eindhoven.nl",
+        "/api/explore/v2.1/catalog/datasets/parkeerplaatsen/test",
+        "GET",
+        aresponses.Response(
+            status=200,
+            headers={"Content-Type": "application/json"},
+            body=b'{"value":"\xff"}',
+        ),
+    )
+    with pytest.raises(ODPEindhovenResultsError, match="Invalid Eindhoven"):
+        await odp_eindhoven_client._request("/test")
 
 
 async def test_internal_session(aresponses: ResponsesMockServer) -> None:

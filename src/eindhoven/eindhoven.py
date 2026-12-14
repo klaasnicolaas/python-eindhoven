@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import math
 import socket
 from dataclasses import dataclass
 from importlib import metadata
 from typing import Any, Self
 
-import orjson
 from aiohttp import ClientError, ClientSession
 from aiohttp.hdrs import METH_GET
 from yarl import URL
@@ -75,8 +75,8 @@ class ODPEindhoven:
             msg = "Unexpected content type response from the Open Data Platform API."
             raise ODPEindhovenError(msg, {"Content-Type": content_type})
         try:
-            result = orjson.loads(body)
-        except orjson.JSONDecodeError as exception:
+            result = json.loads(body)
+        except (json.JSONDecodeError, UnicodeDecodeError) as exception:
             msg = "Invalid Eindhoven collection JSON"
             raise ODPEindhovenResultsError(msg) from exception
         if not isinstance(result, dict):
