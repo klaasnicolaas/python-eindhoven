@@ -24,7 +24,6 @@ classifiers = [
 dependencies = [
   "aiohttp>=3.0.0",
   "mashumaro>=3.12,<4.0.0",
-  "orjson>=3.10.7,<4.0.0",
   "yarl>=1.6.0",
 ]
 

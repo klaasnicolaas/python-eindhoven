@@ -8,7 +8,7 @@ from typing import Any
 
 from mashumaro import field_options
 from mashumaro.config import BaseConfig
-from mashumaro.mixins.orjson import DataClassORJSONMixin
+from mashumaro.mixins.json import DataClassJSONMixin
 
 
 class ParkingType(StrEnum):
@@ -23,7 +23,7 @@ class ParkingType(StrEnum):
 
 
 @dataclass(slots=True)
-class ParkingData(DataClassORJSONMixin):
+class ParkingData(DataClassJSONMixin):
     """Typed original parking fields without inventing unknown source values."""
 
     class Config(BaseConfig):
@@ -37,7 +37,7 @@ class ParkingData(DataClassORJSONMixin):
 
 
 @dataclass(slots=True)
-class Geometry(DataClassORJSONMixin):
+class Geometry(DataClassJSONMixin):
     """Typed WGS84 Point with convenient latitude and longitude access."""
 
     coordinates: list[float]
@@ -55,7 +55,7 @@ class Geometry(DataClassORJSONMixin):
 
 
 @dataclass(slots=True)
-class ParkingSpot(DataClassORJSONMixin):
+class ParkingSpot(DataClassJSONMixin):
     """Original source record without consumer-specific parking interpretation."""
 
     id: str
@@ -65,7 +65,7 @@ class ParkingSpot(DataClassORJSONMixin):
 
 
 @dataclass(slots=True)
-class ParkingCollection(DataClassORJSONMixin):
+class ParkingCollection(DataClassJSONMixin):
     """Complete selection from one unchanged observed source version."""
 
     records: list[ParkingSpot]

@@ -1,9 +1,9 @@
 """Complete collection protocol and original source data guarantees."""
 
+import json
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
-import orjson
 import pytest
 from aresponses import ResponsesMockServer
 
@@ -245,7 +245,7 @@ async def test_response_above_former_size_limit(
         aresponses.Response(
             status=200,
             headers={"Content-Type": "application/json"},
-            text=orjson.dumps({"padding": "x" * (2 * 1024 * 1024 + 1)}).decode(),
+            text=json.dumps({"padding": "x" * (2 * 1024 * 1024 + 1)}),
         ),
     )
     async with ODPEindhoven() as client:
@@ -262,7 +262,7 @@ async def test_metadata_json_response(aresponses: ResponsesMockServer) -> None:
         aresponses.Response(
             status=200,
             headers={"Content-Type": "application/json"},
-            text=orjson.dumps(version()).decode(),
+            text=json.dumps(version()),
         ),
     )
     async with ODPEindhoven() as client:
