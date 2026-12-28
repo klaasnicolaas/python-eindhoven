@@ -1,0 +1,15 @@
+{
+  "total_count": 1,
+  "results": [
+    {
+      "objectid": 1,
+      "type": "e5",
+      "type_parkeerplaats": "Taxistandplaats",
+      "straatnaam": "Teststraat",
+      "geo_point_2d": {
+        "lon": 5.4,
+        "lat": 51.4
+      }
+    }
+  ]
+}

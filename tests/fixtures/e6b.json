@@ -1,0 +1,15 @@
+{
+  "total_count": 1,
+  "results": [
+    {
+      "objectid": 1,
+      "type": "e6b",
+      "type_parkeerplaats": "Gehandicaptenparkeerplaats op kenteken",
+      "straatnaam": "Teststraat",
+      "geo_point_2d": {
+        "lon": 5.4,
+        "lat": 51.4
+      }
+    }
+  ]
+}

@@ -14,11 +14,11 @@ def record(object_id: int = 1) -> dict[str, Any]:
     """Build a source record with explicit nulls and extra fields."""
     return {
         "objectid": object_id,
-        "type_en_merk": ParkingType.DISABLED_PARKING.value,
-        "straat": None,
-        "aantal": None,
+        "type": "e6a",
+        "straatnaam": None,
+        "type_parkeerplaats": "Algemene gehandicaptenparkeerplaats",
         "extra": "retained",
-        "geo_shape": {"geometry": {"type": "Point", "coordinates": [5.4, 51.4]}},
+        "geo_point_2d": {"lon": 5.4, "lat": 51.4},
     }
 
 
@@ -47,7 +47,11 @@ async def test_collection_pages() -> None:
     assert collection.source_version == "opaque-version"
     assert collection.records[0].id == "1"
     assert collection.records[0].source_attributes == first[0]
-    assert collection.records[0].geometry.to_dict() == first[0]["geo_shape"]["geometry"]
+    assert collection.records[0].geometry.to_dict() == {
+        "type": "Point",
+        "coordinates": [5.4, 51.4],
+    }
+    assert request.call_args_list[1].kwargs["params"]["where"] == "type='e6a'"
     assert request.call_args_list[2].kwargs["params"]["offset"] == 100
     assert request.call_args_list[1].kwargs["params"]["order_by"] == "objectid asc"
 
@@ -166,36 +170,20 @@ async def test_invalid_bound(maximum: Any) -> None:
     "item",
     [
         None,
-        {**record(), "straat": 42},
-        {**record(), "aantal": True},
-        {**record(), "aantal": "1"},
-        {**record(), "aantal": float("nan")},
+        {**record(), "straatnaam": 42},
+        {**record(), "type_parkeerplaats": None},
+        {**record(), "type_parkeerplaats": " "},
         {},
         {**record(), "objectid": True},
         {**record(), "objectid": "1"},
         {**record(), "objectid": 0},
-        {**record(), "type_en_merk": "other"},
-        {**record(), "geo_shape": None},
-        {**record(), "geo_shape": {"geometry": []}},
-        {
-            **record(),
-            "geo_shape": {"geometry": {"type": "LineString", "coordinates": [5, 51]}},
-        },
-        {**record(), "geo_shape": {"geometry": {"type": "Point", "coordinates": [5]}}},
-        {
-            **record(),
-            "geo_shape": {"geometry": {"type": "Point", "coordinates": [True, 51]}},
-        },
-        {
-            **record(),
-            "geo_shape": {"geometry": {"type": "Point", "coordinates": [181, 51]}},
-        },
-        {
-            **record(),
-            "geo_shape": {
-                "geometry": {"type": "Point", "coordinates": [float("nan"), 51]}
-            },
-        },
+        {**record(), "type": "e6b"},
+        {**record(), "geo_point_2d": None},
+        {**record(), "geo_point_2d": {"lon": 5}},
+        {**record(), "geo_point_2d": {"lon": True, "lat": 51}},
+        {**record(), "geo_point_2d": {"lon": 181, "lat": 51}},
+        {**record(), "geo_point_2d": {"lon": 5, "lat": 91}},
+        {**record(), "geo_point_2d": {"lon": float("nan"), "lat": 51}},
     ],
 )
 async def test_invalid_records(item: Any) -> None:
@@ -290,8 +278,8 @@ async def test_locations_prefix() -> None:
         )
     assert len(spots) == 101
     assert spots[0].id == "1"
-    assert spots[0].source_attributes["straat"] is None
-    assert spots[0].source_attributes["aantal"] is None
+    assert spots[0].source_attributes["straatnaam"] is None
+    assert spots[0].data.parking_type == "e6a"
     assert spots[0].source_attributes["extra"] == "retained"
     assert request.call_count == 2
     assert request.call_args_list[1].kwargs["params"]["limit"] == 1
