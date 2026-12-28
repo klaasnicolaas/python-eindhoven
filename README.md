@@ -39,21 +39,27 @@ You can read the following datasets with this package:
 <details>
     <summary>Click here to get more details</summary>
 
-### Parkings spots
+### Parking spots
 
 You can use the following parameters in your request:
 
 - **limit** (default: 10) - How many results you want to retrieve.
 - **parking_type** (default: ParkingType.PARKING) - See the list below to find the corresponding enum value.
 
-| `ParkingType`                    | Enum                      |
-| :------------------------------- | :------------------------ |
-| Parkeerplaats                    | PARKING                   |
-| Parkeerplaats Vergunning         | PERMIT_PARKING            |
-| Parkeerplaats Gehandicapten      | DISABLED_PARKING          |
-| Parkeerplaats Afgekruist         | CROSSED_OUT_PARKING       |
-| Parkeerplaats laden/lossen       | LOADING_UNLOADING_PARKING |
-| Parkeerplaats Electrisch opladen | ELECTRIC_CHARGING_PARKING |
+| Portal code | Category | `ParkingType` |
+| --- | --- | --- |
+| `openbaar` | Openbaar | `PARKING` |
+| `e9` | Parkeerplaats voor vergunninghouders | `PERMIT_PARKING` |
+| `e6a` | Algemene gehandicaptenparkeerplaats | `DISABLED_PARKING` |
+| `e6b` | Gehandicaptenparkeerplaats op kenteken | `RESERVED_DISABLED_PARKING` |
+| `e7` | Laad- en losplaats | `LOADING_UNLOADING_PARKING` |
+| `e8` | Oplaadplaats elektrische voertuigen | `ELECTRIC_CHARGING_PARKING` |
+| `e5` | Taxistandplaats | `TAXI_PARKING` |
+| `prive` | Prive | `PRIVATE_PARKING` |
+
+The portal now distinguishes general disabled parking (`e6a`) from spaces reserved for a specific licence plate (`e6b`). The default for `parking_collection()` is `DISABLED_PARKING` and excludes reserved spaces.
+
+When migrating from v7, use the new enum values. The city no longer lists crossed-out parking or supplies a capacity, so `CROSSED_OUT_PARKING` and `data.number` have been removed. Recheck stored IDs against the new dataset before linking records.
 
 Both `locations()` and `parking_collection()` return the same `ParkingSpot` model from the ODSv2.1 endpoint.
 
@@ -61,8 +67,8 @@ Both `locations()` and `parking_collection()` return the same `ParkingSpot` mode
 | :-------- | :--- | :---------- |
 | `id` | string | Original positive integer `objectid` as a decimal string |
 | `source_attributes` | dict | All original ODSv2 fields, including null values |
-| `data` | ParkingData | Typed `parking_type`, nullable `street` and nullable `number` (integer or float) |
-| `geometry` | Geometry | Typed WGS84 Point with `type`, `coordinates`, `latitude` and `longitude` |
+| `data` | ParkingData | Portal code `parking_type`, Dutch `description` and nullable `street` |
+| `geometry` | Geometry | WGS84 Point from `geo_point_2d` (original shape in `source_attributes["geo_shape"]`) with `type`, `coordinates`, `latitude` and `longitude` |
 
 </details>
 

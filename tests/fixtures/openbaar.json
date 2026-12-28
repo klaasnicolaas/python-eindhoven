@@ -1,0 +1,15 @@
+{
+  "total_count": 1,
+  "results": [
+    {
+      "objectid": 1,
+      "type": "openbaar",
+      "type_parkeerplaats": "Openbaar",
+      "straatnaam": "Teststraat",
+      "geo_point_2d": {
+        "lon": 5.4,
+        "lat": 51.4
+      }
+    }
+  ]
+}

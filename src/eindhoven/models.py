@@ -14,12 +14,14 @@ from mashumaro.mixins.json import DataClassJSONMixin
 class ParkingType(StrEnum):
     """Enum representing the parking types."""
 
-    PARKING = "Parkeerplaats"
-    PERMIT_PARKING = "Parkeerplaats Vergunning"
-    DISABLED_PARKING = "Parkeerplaats Gehandicapten"
-    CROSSED_OUT_PARKING = "Parkeerplaats Afgekruist"
-    LOADING_UNLOADING_PARKING = "Parkeerplaats laden/lossen"
-    ELECTRIC_CHARGING_PARKING = "Parkeerplaats Electrisch opladen"
+    PARKING = "openbaar"
+    PERMIT_PARKING = "e9"
+    DISABLED_PARKING = "e6a"
+    RESERVED_DISABLED_PARKING = "e6b"
+    LOADING_UNLOADING_PARKING = "e7"
+    ELECTRIC_CHARGING_PARKING = "e8"
+    TAXI_PARKING = "e5"
+    PRIVATE_PARKING = "prive"
 
 
 @dataclass(slots=True)
@@ -31,9 +33,9 @@ class ParkingData(DataClassJSONMixin):
 
         serialize_by_alias = True
 
-    parking_type: str = field(metadata=field_options(alias="type_en_merk"))
-    street: str | None = field(metadata=field_options(alias="straat"))
-    number: int | float | None = field(metadata=field_options(alias="aantal"))
+    parking_type: str = field(metadata=field_options(alias="type"))
+    street: str | None = field(metadata=field_options(alias="straatnaam"))
+    description: str = field(metadata=field_options(alias="type_parkeerplaats"))
 
 
 @dataclass(slots=True)

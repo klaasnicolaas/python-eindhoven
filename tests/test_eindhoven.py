@@ -30,7 +30,7 @@ async def test_json_request(
         aresponses.Response(
             status=200,
             headers={"Content-Type": "application/json"},
-            text=load_fixtures("1_parkings.json"),
+            text=load_fixtures("openbaar.json"),
         ),
     )
     response = await odp_eindhoven_client._request("/test")
@@ -87,7 +87,7 @@ async def test_internal_session(aresponses: ResponsesMockServer) -> None:
         aresponses.Response(
             status=200,
             headers={"Content-Type": "application/json"},
-            text=load_fixtures("1_parkings.json"),
+            text=load_fixtures("openbaar.json"),
         ),
     )
     async with ODPEindhoven() as client:

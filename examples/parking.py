@@ -20,7 +20,7 @@ async def main() -> None:
             print(f"Spot ID: {item.id}")
             print(f"Parking type: {item.data.parking_type}")
             print(f"Street: {item.data.street}")
-            print(f"Number: {item.data.number}")
+            print(f"Description: {item.data.description}")
             print()
             print("GEOMETRY")
             print(f"Latitude: {item.geometry.latitude}")

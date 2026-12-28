@@ -126,7 +126,7 @@ class ODPEindhoven:
         page = await self._request(
             "/records",
             params={
-                "where": f"type_en_merk='{parking_type.value}'",
+                "where": f"type='{parking_type.value}'",
                 "order_by": "objectid asc",
                 "limit": limit,
                 "offset": offset,
@@ -206,35 +206,24 @@ class ODPEindhoven:
         ):
             msg = "Invalid Eindhoven objectid"
             raise ODPEindhovenResultsError(msg)
-        if item.get("type_en_merk") != parking_type.value:
+        description = item.get("type_parkeerplaats")
+        if (
+            item.get("type") != parking_type.value
+            or not isinstance(description, str)
+            or not description.strip()
+        ):
             msg = "Unexpected Eindhoven parking category"
             raise ODPEindhovenResultsError(msg)
-        street = item.get("straat")
+        street = item.get("straatnaam")
         if street is not None and not isinstance(street, str):
             msg = "Invalid Eindhoven street"
             raise ODPEindhovenResultsError(msg)
-        number = item.get("aantal")
-        if number is not None and (
-            isinstance(number, bool)
-            or not isinstance(number, (int, float))
-            or not math.isfinite(number)
-        ):
-            msg = "Invalid Eindhoven number"
-            raise ODPEindhovenResultsError(msg)
-        shape = item.get("geo_shape")
-        geometry = shape.get("geometry") if isinstance(shape, dict) else None
-        if not isinstance(geometry, dict):
-            msg = "Expected an Eindhoven geometry object"
-            raise ODPEindhovenResultsError(msg)
-        point = geometry.get("coordinates")
-        if (
-            geometry.get("type") != "Point"
-            or not isinstance(point, list)
-            or len(point) != 2
-        ):
+        point = item.get("geo_point_2d")
+        if not isinstance(point, dict):
             msg = "Expected an Eindhoven WGS84 Point"
             raise ODPEindhovenResultsError(msg)
-        for value, bound in zip(point, (180, 90), strict=True):
+        coordinates = [point.get("lon"), point.get("lat")]
+        for value, bound in zip(coordinates, (180, 90), strict=True):
             if (
                 isinstance(value, bool)
                 or not isinstance(value, (int, float))
@@ -247,11 +236,11 @@ class ODPEindhoven:
             {
                 "id": str(object_id),
                 "source_attributes": item.copy(),
-                "geometry": geometry.copy(),
+                "geometry": {"type": "Point", "coordinates": coordinates},
                 "data": {
-                    "type_en_merk": item["type_en_merk"],
-                    "straat": street,
-                    "aantal": number,
+                    "type": item["type"],
+                    "straatnaam": street,
+                    "type_parkeerplaats": description,
                 },
             }
         )
